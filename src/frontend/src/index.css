@@ -1,0 +1,111 @@
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+    --background: 0.12 0.018 240;
+    --foreground: 0.96 0.01 240;
+    --card: 0.16 0.025 240;
+    --card-foreground: 0.96 0.01 240;
+    --popover: 0.16 0.025 240;
+    --popover-foreground: 0.96 0.01 240;
+    --primary: 0.75 0.17 210;
+    --primary-foreground: 0.1 0.02 240;
+    --secondary: 0.2 0.03 240;
+    --secondary-foreground: 0.96 0.01 240;
+    --muted: 0.18 0.025 240;
+    --muted-foreground: 0.65 0.03 240;
+    --accent: 0.67 0.16 215;
+    --accent-foreground: 0.1 0.02 240;
+    --destructive: 0.58 0.22 27;
+    --destructive-foreground: 0.96 0.01 240;
+    --border: 0.28 0.04 240;
+    --input: 0.22 0.03 240;
+    --ring: 0.75 0.17 210;
+    --chart-1: 0.75 0.17 210;
+    --chart-2: 0.67 0.16 215;
+    --chart-3: 0.58 0.14 220;
+    --chart-4: 0.8 0.15 190;
+    --chart-5: 0.55 0.18 225;
+    --sidebar: 0.14 0.022 240;
+    --sidebar-foreground: 0.96 0.01 240;
+    --sidebar-primary: 0.75 0.17 210;
+    --sidebar-primary-foreground: 0.1 0.02 240;
+    --sidebar-accent: 0.18 0.025 240;
+    --sidebar-accent-foreground: 0.96 0.01 240;
+    --sidebar-border: 0.28 0.04 240;
+    --sidebar-ring: 0.75 0.17 210;
+    --neon-cyan: 0.75 0.17 210;
+    --neon-blue: 0.67 0.16 215;
+    --surface-1: 0.14 0.022 240;
+    --surface-2: 0.18 0.028 240;
+    --surface-3: 0.22 0.033 240;
+    --text-secondary: 0.65 0.03 240;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Inter", sans-serif;
+    background-color: oklch(0.12 0.018 240);
+  }
+}
+
+@layer utilities {
+  .neon-glow {
+    box-shadow: 0 0 8px oklch(0.75 0.17 210 / 0.4), 0 0 20px
+      oklch(0.75 0.17 210 / 0.2);
+  }
+  .neon-text-glow {
+    text-shadow: 0 0 10px oklch(0.75 0.17 210 / 0.7), 0 0 25px
+      oklch(0.75 0.17 210 / 0.4);
+  }
+  .neon-border {
+    border: 1px solid oklch(0.75 0.17 210 / 0.5);
+  }
+  .neon-border-strong {
+    border: 1px solid oklch(0.75 0.17 210 / 0.8);
+    box-shadow: 0 0 6px oklch(0.75 0.17 210 / 0.3), inset 0 0 6px
+      oklch(0.75 0.17 210 / 0.05);
+  }
+  .grid-bg {
+    background-image: linear-gradient(
+        oklch(0.75 0.17 210 / 0.05) 1px,
+        transparent 1px
+      ),
+      linear-gradient(90deg, oklch(0.75 0.17 210 / 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .btn-neon {
+    background: linear-gradient(
+      135deg,
+      oklch(0.67 0.16 215),
+      oklch(0.75 0.17 210)
+    );
+    color: oklch(0.1 0.02 240);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .btn-neon:hover {
+    box-shadow: 0 0 12px oklch(0.75 0.17 210 / 0.6), 0 0 30px
+      oklch(0.75 0.17 210 / 0.3);
+    transform: translateY(-1px);
+  }
+  .card-surface {
+    background-color: oklch(0.16 0.025 240);
+    border: 1px solid oklch(0.28 0.04 240);
+  }
+  .card-surface-hover:hover {
+    border-color: oklch(0.75 0.17 210 / 0.4);
+    box-shadow: 0 0 12px oklch(0.75 0.17 210 / 0.1);
+  }
+}
