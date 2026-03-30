@@ -2,17 +2,18 @@ import Runtime "mo:core/Runtime";
 import Time "mo:core/Time";
 import Map "mo:core/Map";
 import Principal "mo:core/Principal";
-import Iter "mo:core/Iter";
 import Order "mo:core/Order";
+import Nat "mo:core/Nat";
 import Array "mo:core/Array";
 
+
+import AccessControl "authorization/access-control";
+import MixinAuthorization "authorization/MixinAuthorization";
 import MixinStorage "blob-storage/Mixin";
 import Storage "blob-storage/Storage";
 
-// extends actor with persistent data migration capability (see migration.mo)
 
 actor {
-  // Immutable type for entries
   type MapCode = {
     id : Nat;
     owner : Principal;
@@ -21,6 +22,7 @@ actor {
     description : ?Text;
     createdAt : Time.Time;
     image : ?Storage.ExternalBlob;
+    websiteUrl : ?Text;
   };
 
   module MapCode {
@@ -38,7 +40,12 @@ actor {
     id;
   };
 
-  public shared ({ caller }) func create(title : Text, mapCode : Text, description : ?Text, image : ?Storage.ExternalBlob) : async MapCode {
+  // Keep accessControlState to preserve stable variable compatibility with previous version
+  let accessControlState = AccessControl.initState();
+  include MixinAuthorization(accessControlState);
+
+  // create and delete are now open (no admin check) -- access control handled by frontend PIN
+  public shared ({ caller }) func create(title : Text, mapCode : Text, description : ?Text, image : ?Storage.ExternalBlob, websiteUrl : ?Text) : async MapCode {
     let id = getNextId();
     let newEntry : MapCode = {
       id;
@@ -48,6 +55,7 @@ actor {
       description;
       createdAt = Time.now();
       image;
+      websiteUrl;
     };
     mapCodes.add(id, newEntry);
     newEntry;
@@ -67,12 +75,7 @@ actor {
   public shared ({ caller }) func delete(id : Nat) : async () {
     switch (mapCodes.get(id)) {
       case (null) { Runtime.trap("Entry does not exist") };
-      case (?mapCode) {
-        if (caller != mapCode.owner) {
-          Runtime.trap("Only the owner can delete this entry");
-        };
-        mapCodes.remove(id);
-      };
+      case (_) { mapCodes.remove(id) };
     };
   };
 

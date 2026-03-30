@@ -7,10 +7,10 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Check,
   Copy,
-  Gamepad2,
   Grid3x3,
   ImageIcon,
   Loader2,
+  Lock,
   MapIcon,
   MapPin,
   Plus,
@@ -21,7 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SiDiscord, SiX, SiYoutube } from "react-icons/si";
 import { toast } from "sonner";
 import type { MapCode } from "./backend.d";
@@ -30,6 +30,9 @@ import {
   useDeleteMapCode,
   useGetMapCodes,
 } from "./hooks/useQueries";
+
+const ADMIN_PIN = "7749";
+const SESSION_KEY = "craftland_admin";
 
 const SAMPLE_CODES: MapCode[] = [
   {
@@ -205,7 +208,9 @@ function MapCard({
               {entry.mapCode}
             </code>
           </div>
-          <CopyButton code={entry.mapCode} />
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <CopyButton code={entry.mapCode} />
+          </div>
         </div>
       </div>
     </motion.div>
@@ -254,6 +259,7 @@ function SubmitForm() {
         title: title.trim(),
         mapCode: mapCode.trim(),
         description: description.trim(),
+        websiteUrl: null,
         imageBytes,
         onProgress: imageBytes ? setUploadProgress : undefined,
       });
@@ -437,10 +443,162 @@ function LoadingSkeleton() {
   );
 }
 
+function StatsPanel({ totalMaps }: { totalMaps: number }) {
+  return (
+    <div className="card-surface rounded-lg p-4 flex items-center justify-around text-center">
+      <div>
+        <p className="font-display font-bold text-2xl text-neon-cyan neon-text-glow">
+          {totalMaps}
+        </p>
+        <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">
+          Total Maps
+        </p>
+      </div>
+      <div className="w-px h-8 bg-border" />
+      <div>
+        <p className="font-display font-bold text-2xl text-neon-cyan neon-text-glow">
+          ∞
+        </p>
+        <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">
+          Players
+        </p>
+      </div>
+      <div className="w-px h-8 bg-border" />
+      <div>
+        <p className="font-display font-bold text-2xl text-neon-cyan neon-text-glow">
+          100%
+        </p>
+        <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">
+          Free
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function PinModal({
+  onSuccess,
+  onClose,
+}: {
+  onSuccess: () => void;
+  onClose: () => void;
+}) {
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState("");
+
+  const handleConfirm = () => {
+    if (pin === ADMIN_PIN) {
+      sessionStorage.setItem(SESSION_KEY, "admin");
+      onSuccess();
+    } else {
+      setError("Wrong PIN. Try again.");
+      setPin("");
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") handleConfirm();
+    if (e.key === "Escape") onClose();
+  };
+
+  return (
+    <motion.div
+      key="pin-backdrop"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.9, y: 20 }}
+        transition={{ type: "spring", stiffness: 300, damping: 24 }}
+        onClick={(e) => e.stopPropagation()}
+        data-ocid="admin.modal"
+        className="card-surface neon-border rounded-xl p-8 w-full max-w-sm mx-4 flex flex-col gap-5"
+      >
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-neon-cyan/10 text-neon-cyan">
+            <Lock className="w-5 h-5" />
+          </div>
+          <h2 className="font-display font-bold text-lg uppercase tracking-widest text-neon-cyan neon-text-glow">
+            ADMIN ACCESS
+          </h2>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label className="text-xs uppercase tracking-widest text-muted-foreground">
+            Enter PIN
+          </Label>
+          <Input
+            type="password"
+            maxLength={4}
+            value={pin}
+            onChange={(e) => {
+              setPin(e.target.value);
+              setError("");
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder="••••"
+            autoFocus
+            data-ocid="admin.input"
+            className="bg-surface-3 border-border text-foreground placeholder:text-muted-foreground/50 focus:border-neon-cyan focus:ring-neon-cyan/30 text-center tracking-[0.5em] text-lg font-mono"
+          />
+          <AnimatePresence>
+            {error && (
+              <motion.p
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                data-ocid="admin.error_state"
+                className="text-xs text-destructive mt-1"
+              >
+                {error}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            data-ocid="admin.cancel_button"
+            className="flex-1 px-4 py-2.5 rounded-md text-xs font-bold uppercase tracking-widest border border-border text-muted-foreground hover:text-foreground hover:border-neon-cyan/50 transition-colors"
+          >
+            CANCEL
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirm}
+            data-ocid="admin.confirm_button"
+            className="flex-1 btn-neon px-4 py-2.5 rounded-md text-xs font-bold uppercase tracking-widest"
+          >
+            CONFIRM
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [logoClickCount, setLogoClickCount] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(
+    () => sessionStorage.getItem(SESSION_KEY) === "admin",
+  );
+  const [showPinModal, setShowPinModal] = useState(false);
   const { data: backendEntries, isLoading } = useGetMapCodes();
   const deleteMutation = useDeleteMapCode();
+
+  useEffect(() => {
+    if (sessionStorage.getItem(SESSION_KEY) === "admin") {
+      setIsAdmin(true);
+    }
+  }, []);
 
   const backendCodes = backendEntries ?? [];
   const allEntries = backendCodes.length > 0 ? backendCodes : SAMPLE_CODES;
@@ -454,11 +612,22 @@ export default function App() {
   );
 
   const handleDelete = async (id: bigint) => {
+    if (!isAdmin) return;
     try {
       await deleteMutation.mutateAsync(id);
       toast.success("Map code deleted.");
     } catch {
       toast.error("Failed to delete map code.");
+    }
+  };
+
+  const handleLogoClick = () => {
+    const next = logoClickCount + 1;
+    if (next >= 5) {
+      setShowPinModal(true);
+      setLogoClickCount(0);
+    } else {
+      setLogoClickCount(next);
     }
   };
 
@@ -491,9 +660,11 @@ export default function App() {
           style={{ backgroundColor: "oklch(0.12 0.018 240 / 0.92)" }}
         >
           <nav className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <div
+            <button
+              type="button"
+              onClick={handleLogoClick}
               data-ocid="nav.link"
-              className="flex items-center gap-2.5 flex-shrink-0 cursor-pointer"
+              className="flex items-center gap-2.5 flex-shrink-0 cursor-pointer bg-transparent border-0 p-0"
             >
               <div className="p-1.5 rounded-md bg-neon-cyan/10 neon-border">
                 <Grid3x3 className="w-5 h-5 text-neon-cyan" />
@@ -504,7 +675,7 @@ export default function App() {
               <span className="font-display font-bold text-lg uppercase tracking-widest text-foreground hidden md:block">
                 MAP CODES
               </span>
-            </div>
+            </button>
 
             <div className="hidden md:flex items-center gap-1">
               {["Home", "Maps", "Submit Code", "Categories"].map((link) => (
@@ -526,13 +697,6 @@ export default function App() {
                 className="p-2 rounded-md text-muted-foreground hover:text-neon-cyan hover:bg-neon-cyan/5 transition-colors"
               >
                 <Search className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                data-ocid="nav.button"
-                className="btn-neon px-4 py-1.5 rounded-full text-xs hidden sm:flex items-center gap-1.5"
-              >
-                <Gamepad2 className="w-3.5 h-3.5" /> Login
               </button>
             </div>
           </nav>
@@ -639,8 +803,10 @@ export default function App() {
                       key={entry.id.toString()}
                       entry={entry}
                       index={i}
-                      onDelete={isUsingBackend ? handleDelete : undefined}
-                      isDeletable={isUsingBackend}
+                      onDelete={
+                        isAdmin && isUsingBackend ? handleDelete : undefined
+                      }
+                      isDeletable={isAdmin && isUsingBackend}
                     />
                   ))}
                 </div>
@@ -649,35 +815,16 @@ export default function App() {
 
             <div className="w-full lg:w-80 xl:w-96 flex-shrink-0">
               <div className="sticky top-24">
-                <SubmitForm />
-                <div className="mt-4 card-surface rounded-lg p-4 flex items-center justify-around text-center">
+                {isAdmin ? (
                   <div>
-                    <p className="font-display font-bold text-2xl text-neon-cyan neon-text-glow">
-                      {allEntries.length}
-                    </p>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">
-                      Total Maps
-                    </p>
+                    <SubmitForm />
+                    <div className="mt-4">
+                      <StatsPanel totalMaps={allEntries.length} />
+                    </div>
                   </div>
-                  <div className="w-px h-8 bg-border" />
-                  <div>
-                    <p className="font-display font-bold text-2xl text-neon-cyan neon-text-glow">
-                      ∞
-                    </p>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">
-                      Players
-                    </p>
-                  </div>
-                  <div className="w-px h-8 bg-border" />
-                  <div>
-                    <p className="font-display font-bold text-2xl text-neon-cyan neon-text-glow">
-                      100%
-                    </p>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider mt-0.5">
-                      Free
-                    </p>
-                  </div>
-                </div>
+                ) : (
+                  <StatsPanel totalMaps={allEntries.length} />
+                )}
               </div>
             </div>
           </div>
@@ -761,6 +908,19 @@ export default function App() {
           </div>
         </footer>
       </div>
+
+      <AnimatePresence>
+        {showPinModal && (
+          <PinModal
+            onSuccess={() => {
+              setIsAdmin(true);
+              setShowPinModal(false);
+              toast.success("Admin access granted!");
+            }}
+            onClose={() => setShowPinModal(false)}
+          />
+        )}
+      </AnimatePresence>
 
       <Toaster position="bottom-right" theme="dark" />
     </div>

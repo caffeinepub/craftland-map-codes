@@ -19,12 +19,18 @@ export const _CaffeineStorageRefillResult = IDL.Record({
   'success' : IDL.Opt(IDL.Bool),
   'topped_up_amount' : IDL.Opt(IDL.Nat),
 });
+export const UserRole = IDL.Variant({
+  'admin' : IDL.Null,
+  'user' : IDL.Null,
+  'guest' : IDL.Null,
+});
 export const ExternalBlob = IDL.Vec(IDL.Nat8);
 export const Time = IDL.Int;
 export const MapCode = IDL.Record({
   'id' : IDL.Nat,
   'title' : IDL.Text,
   'mapCode' : IDL.Text,
+  'websiteUrl' : IDL.Opt(IDL.Text),
   'owner' : IDL.Principal,
   'createdAt' : Time,
   'description' : IDL.Opt(IDL.Text),
@@ -58,14 +64,24 @@ export const idlService = IDL.Service({
       [],
     ),
   '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
+  '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
+  'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
   'create' : IDL.Func(
-      [IDL.Text, IDL.Text, IDL.Opt(IDL.Text), IDL.Opt(ExternalBlob)],
+      [
+        IDL.Text,
+        IDL.Text,
+        IDL.Opt(IDL.Text),
+        IDL.Opt(ExternalBlob),
+        IDL.Opt(IDL.Text),
+      ],
       [MapCode],
       [],
     ),
   'delete' : IDL.Func([IDL.Nat], [], []),
   'getAll' : IDL.Func([], [IDL.Vec(MapCode)], ['query']),
   'getById' : IDL.Func([IDL.Nat], [MapCode], ['query']),
+  'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
+  'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
 });
 
 export const idlInitArgs = [];
@@ -82,12 +98,18 @@ export const idlFactory = ({ IDL }) => {
     'success' : IDL.Opt(IDL.Bool),
     'topped_up_amount' : IDL.Opt(IDL.Nat),
   });
+  const UserRole = IDL.Variant({
+    'admin' : IDL.Null,
+    'user' : IDL.Null,
+    'guest' : IDL.Null,
+  });
   const ExternalBlob = IDL.Vec(IDL.Nat8);
   const Time = IDL.Int;
   const MapCode = IDL.Record({
     'id' : IDL.Nat,
     'title' : IDL.Text,
     'mapCode' : IDL.Text,
+    'websiteUrl' : IDL.Opt(IDL.Text),
     'owner' : IDL.Principal,
     'createdAt' : Time,
     'description' : IDL.Opt(IDL.Text),
@@ -121,14 +143,24 @@ export const idlFactory = ({ IDL }) => {
         [],
       ),
     '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
+    '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
+    'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
     'create' : IDL.Func(
-        [IDL.Text, IDL.Text, IDL.Opt(IDL.Text), IDL.Opt(ExternalBlob)],
+        [
+          IDL.Text,
+          IDL.Text,
+          IDL.Opt(IDL.Text),
+          IDL.Opt(ExternalBlob),
+          IDL.Opt(IDL.Text),
+        ],
         [MapCode],
         [],
       ),
     'delete' : IDL.Func([IDL.Nat], [], []),
     'getAll' : IDL.Func([], [IDL.Vec(MapCode)], ['query']),
     'getById' : IDL.Func([IDL.Nat], [MapCode], ['query']),
+    'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
+    'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
   });
 };
 

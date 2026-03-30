@@ -23,12 +23,14 @@ export function useCreateMapCode() {
       title,
       mapCode,
       description,
+      websiteUrl,
       imageBytes,
       onProgress,
     }: {
       title: string;
       mapCode: string;
       description: string;
+      websiteUrl?: string | null;
       imageBytes?: Uint8Array<ArrayBuffer>;
       onProgress?: (pct: number) => void;
     }) => {
@@ -40,7 +42,13 @@ export function useCreateMapCode() {
           image = image.withUploadProgress(onProgress);
         }
       }
-      return actor.create(title, mapCode, description || null, image);
+      return actor.create(
+        title,
+        mapCode,
+        description || null,
+        image,
+        websiteUrl ?? null,
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["mapCodes"] });

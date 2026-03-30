@@ -15,12 +15,16 @@ export interface MapCode {
   'id' : bigint,
   'title' : string,
   'mapCode' : string,
+  'websiteUrl' : [] | [string],
   'owner' : Principal,
   'createdAt' : Time,
   'description' : [] | [string],
   'image' : [] | [ExternalBlob],
 }
 export type Time = bigint;
+export type UserRole = { 'admin' : null } |
+  { 'user' : null } |
+  { 'guest' : null };
 export interface _CaffeineStorageCreateCertificateResult {
   'method' : string,
   'blob_hash' : string,
@@ -48,13 +52,17 @@ export interface _SERVICE {
     _CaffeineStorageRefillResult
   >,
   '_caffeineStorageUpdateGatewayPrincipals' : ActorMethod<[], undefined>,
+  '_initializeAccessControlWithSecret' : ActorMethod<[string], undefined>,
+  'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
   'create' : ActorMethod<
-    [string, string, [] | [string], [] | [ExternalBlob]],
+    [string, string, [] | [string], [] | [ExternalBlob], [] | [string]],
     MapCode
   >,
   'delete' : ActorMethod<[bigint], undefined>,
   'getAll' : ActorMethod<[], Array<MapCode>>,
   'getById' : ActorMethod<[bigint], MapCode>,
+  'getCallerUserRole' : ActorMethod<[], UserRole>,
+  'isCallerAdmin' : ActorMethod<[], boolean>,
 }
 export declare const idlService: IDL.ServiceClass;
 export declare const idlInitArgs: IDL.Type[];
